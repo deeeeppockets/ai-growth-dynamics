@@ -32,8 +32,25 @@ To re-download the data, run `python src/fetch_data.py`.
 
 ## Analyses
 
-1. **How fast is AI compute growing?** Fit the exponential model to training compute by a straight-line fit of $\log C$ against time, before and after 2010, and convert the slopes into growth factors per year and doubling times.
-2. **Gradient descent as a dynamical system.** Learn the trend line from analysis 1 by gradient descent. For this problem the gradient flow is a two-dimensional linear system, so its phase portrait, equilibrium and eigenvalues can be computed exactly. Use them to explain how fast learning converges, the largest learning rate before training diverges, and why rescaling the data speeds learning up.
+### 1. How fast is AI compute growing? - `src/analysis_growth.py`
+
+- Use the 546 models with a publication date and a training-compute estimate.
+- Fit $\log_{10} C = a + b\,t$ by least squares, separately for models published before 2010 and from 2010 on. The slope $b$ gives the growth factor per year, $10^{b}$, and the doubling time, $\log_{10}2 / b$ years.
+- Check the split: scan every break year from 2000 to 2018 and compare the residual sum of squares of the two-line fit with a single line.
+- Check the post-2010 rate on "record-setters" only: models that used more compute than any model before them.
+
+### 2. Gradient descent as a dynamical system - `src/analysis_gradient.py`
+
+The learning problem is fitting the post-2010 trend line $y = \theta_0 + \theta_1 x$ ($x$ = years since 2010, $y = \log_{10} C$) by minimising the mean squared error $L(\theta)$.
+
+- **The gradient flow is a linear system.** For this loss, $\nabla L(\theta) = H(\theta - \theta^*)$ with the constant matrix $H = \tfrac{2}{n}X^\top X$, so with $e = \theta - \theta^*$:
+
+$$\frac{de}{ds} = -H e, \qquad e(s) = c_1 e^{-\lambda_1 s} v_1 + c_2 e^{-\lambda_2 s} v_2$$
+
+  where $\lambda_i, v_i$ are the eigenvalues and eigenvectors of $H$. Both eigenvalues are positive, so the best fit $\theta^*$ is a **stable node**.
+- **Learning paths (Figure 2).** Map the loss landscape, the downhill direction $-\nabla L$ (the vector field) and the path gradient descent takes from a starting line to the best fit.
+- **Gradient descent is Euler's method** with step size $\eta$ (the learning rate): $e_{k+1} = (I - \eta H)e_k$. It converges only if $|1 - \eta\lambda_i| < 1$ for both eigenvalues, i.e. $\eta < 2/\lambda_{\max}$. Test this just below and just above the limit.
+- **Rescaling (Figure 3).** Repeat with $x$ rescaled to mean 0 and standard deviation 1, and compare the eigenvalues and the number of steps needed to get within 1% of the best fit.
 
 ## Main findings
 
@@ -49,10 +66,15 @@ To re-download the data, run `python src/fetch_data.py`.
 ## Repository structure
 
 ```
-data/raw/      source data (frozen copy)
-src/           Python scripts
-figures/       exported figures (PDF)
-docs/          website source (GitHub Pages)
+data/raw/                 source data (frozen copy)
+src/fetch_data.py         downloads the data
+src/common.py             data loading, figure style, saving figures
+src/analysis_growth.py    analysis 1 -> fig1, results/growth_fits.csv, results/break_year_scan.csv
+src/analysis_gradient.py  analysis 2 -> fig2, fig3, results/gradient_dynamics.csv, results/learning_runs.csv
+src/run_all.py            runs both analyses in order
+results/                  analysis outputs (CSV)
+figures/                  exported figures (PDF)
+docs/                     website source (GitHub Pages)
 ```
 
 ## Reproduce
@@ -60,4 +82,5 @@ docs/          website source (GitHub Pages)
 ```bash
 pip install -r requirements.txt
 python src/fetch_data.py   # optional: refresh the data
+python src/run_all.py      # analyses, results/ and figures/
 ```

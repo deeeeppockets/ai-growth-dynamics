@@ -1,0 +1,5 @@
+run,learning_rate,max_stable_rate,shrink_factor_slow,shrink_factor_fast,converges,steps_to_goal,steps_run
+"raw x, eta = 0.9 x max",0.006376,0.007085,0.998793,0.8,True,3808.0,20000
+"raw x, eta = 1.02 x max",0.007227,0.007085,0.998632,1.04,False,,275
+"rescaled x, eta = 0.25",0.25,1.0,0.5,0.5,True,7.0,20000
+"rescaled x, eta = 0.5",0.5,1.0,0.0,0.0,True,1.0,20000

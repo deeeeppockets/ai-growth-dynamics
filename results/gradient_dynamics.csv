@@ -1,0 +1,3 @@
+scaling,n,theta0_star,theta1_star,lambda_slow,lambda_fast,condition_number,eigvec_slow,eigvec_fast,max_learning_rate,loss_at_best_fit
+raw x (years since 2010),484,14.22383,0.63191,0.18925,282.29261,1491.65036,"(-0.997, 0.080)","(0.080, 0.997)",0.00708,2.71275
+"rescaled x (mean 0, sd 1)",484,21.34189,2.30936,2.0,2.0,1.0,"(-0.039, -0.999)","(-0.999, 0.039)",1.0,2.71275
