@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Growth Dynamics</title>
+<meta name="description" content="How fast is the compute used to train AI growing, and how does gradient descent learn? An Advanced Mathematics project.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<style>
+  :root {
+    --bg: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #8a8984;
+    --rule: #e4e3df; --panel: #f3f2ef; --blue: #2a78d6; --blue-soft: #e8f1fc; --orange: #eb6834;
+    --measure: 44rem; --wide: 64rem;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.65 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: var(--measure); margin: 0 auto; padding: 0 16px; }
+  .wide { max-width: var(--wide); margin: 0 auto; padding: 0 16px; }
+  header { padding: 4.5rem 0 2.5rem; border-bottom: 1px solid var(--rule); }
+  .kicker { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; margin: 0 0 1rem; }
+  h1, h2, h3 { font-family: "Source Serif 4", Georgia, serif; line-height: 1.2; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 1rem; letter-spacing: -.01em; }
+  .lede { font-size: 1.2rem; color: var(--ink-2); margin: 0; }
+  .meta { margin-top: 1.5rem; font-size: .9rem; color: var(--ink-3); }
+  .meta a { color: var(--ink-2); }
+  h2 { font-size: 1.75rem; margin: 3.5rem 0 .75rem; }
+  h2 .num { color: var(--blue); margin-right: .4rem; }
+  h3 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  p { margin: 0 0 1rem; }
+  a { color: var(--blue); }
+  strong { font-weight: 600; }
+  .answer { margin: 2.5rem 0 0; padding: 1.5rem 1.5rem 1.25rem; background: var(--blue-soft); border-left: 4px solid var(--blue); border-radius: 4px; }
+  .answer p:last-child { margin-bottom: 0; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 2rem 0 0; }
+  .stat { border-top: 2px solid var(--ink); padding-top: .6rem; }
+  .stat .v { font: 700 2rem/1.1 "Source Serif 4", Georgia, serif; }
+  .stat .l { font-size: .85rem; color: var(--ink-2); margin-top: .35rem; line-height: 1.45; }
+  figure { margin: 2rem 0 2.5rem; }
+  figure img { width: 100%; height: auto; display: block; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+  figcaption { font-size: .88rem; color: var(--ink-2); margin-top: .6rem; line-height: 1.5; }
+  figcaption b { color: var(--ink); }
+  .math-box { background: var(--panel); border-radius: 4px; padding: 1rem 1.25rem; margin: 1.25rem 0; overflow-x: auto; }
+  ul { padding-left: 1.2rem; margin: 0 0 1rem; }
+  li { margin-bottom: .4rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; margin: 1rem 0 1.5rem; }
+  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-weight: 600; color: var(--ink-2); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .table-scroll { overflow-x: auto; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .86em; background: var(--panel); padding: .1em .35em; border-radius: 3px; }
+  pre { background: var(--panel); padding: 1rem; border-radius: 4px; overflow-x: auto; font-size: .85rem; line-height: 1.5; }
+  pre code { background: none; padding: 0; }
+  footer { margin-top: 4rem; padding: 2rem 0 3rem; border-top: 1px solid var(--rule); font-size: .85rem; color: var(--ink-3); }
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    header { padding-top: 3rem; }
+    .stats { grid-template-columns: 1fr; }
+    h2 { font-size: 1.5rem; margin-top: 2.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="kicker">Advanced Mathematics for Business &amp; Technology · VUB · 2026</p>
+    <h1>How fast is AI growing, and how does it learn?</h1>
+    <p class="lede">The computing power used to train AI models has exploded. This project measures that growth with the simplest differential equation, then uses a system of differential equations to show how an AI model actually learns, and why a small trick makes it learn hundreds of times faster.</p>
+    <p class="meta">Joseph Yazbeck · Data: Epoch AI, Notable AI Models · <a href="https://github.com/deeeeppockets/ai-growth-dynamics">Code and data on GitHub</a></p>
+
+    <div class="answer">
+      <p><strong>Answer:</strong> since 2010 the compute used to train notable AI models has grown about <strong>4× every year</strong>, doubling every 5.7 months. Learning that trend by gradient descent is a stable linear system whose eigenvalues set the speed of learning: with the raw data it takes 3,808 steps, and after rescaling it takes 7.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="v">×4.3</div><div class="l">growth in training compute per year since 2010 (×1.5 before 2010)</div></div>
+      <div class="stat"><div class="v">5.7 months</div><div class="l">doubling time of training compute since 2010 (20 months before)</div></div>
+      <div class="stat"><div class="v">544×</div><div class="l">faster learning after rescaling the data: 7 steps instead of 3,808</div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="wrap">
+  <h2><span class="num">1</span>The data</h2>
+  <p><a href="https://epoch.ai/data/notable-ai-models">Epoch AI's database of notable AI models</a> lists 1,102 models from 1950 to 2026. For <strong>546</strong> of them it estimates the <strong>training compute</strong>: the total number of arithmetic operations (FLOP) used to train the model. It ranges from about 40 FLOP for Theseus, a 1950 maze-solving mouse, to about \(10^{27}\) FLOP for the largest models of 2026.</p>
+</section>
+
+<section class="wrap">
+  <h2><span class="num">2</span>How fast is AI compute growing?</h2>
+  <p>If something grows by the same percentage every year, it follows the simplest differential equation:</p>
+  <div class="math-box">
+    \[ \frac{dC}{dt} = rC \qquad\Longrightarrow\qquad C(t) = C_0\,e^{rt} \qquad\Longrightarrow\qquad \log_{10} C = a + b\,t \]
+  </div>
+  <p>On a logarithmic scale, exponential growth is a straight line. So I fit a straight line through \(\log_{10}\) of compute against time. The slope \(b\) gives the growth factor per year, \(10^{b}\), and the doubling time, \(\log_{10}2 / b\).</p>
+</section>
+<figure class="wide">
+  <img src="img/fig1_compute_growth.png" alt="Scatter plot of training compute against publication date on a log scale, 1950 to 2026, with a gentle orange trend line before 2010 and a much steeper blue trend line after 2010. Perceptron, AlexNet, GPT-3, GPT-4 and GPT-6 Astra are marked.">
+  <figcaption><b>Figure 1.</b> Training compute of 546 notable AI models. Each step up the vertical axis is 1,000× more compute. Two straight lines, two growth rates.</figcaption>
+</figure>
+<section class="wrap">
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Models</th><th class="n">Count</th><th class="n">Growth per year</th><th class="n">Doubling time</th></tr></thead>
+    <tbody>
+      <tr><td>Before 2010</td><td class="n">62</td><td class="n">×1.5</td><td class="n">20 months</td></tr>
+      <tr><td>From 2010</td><td class="n">484</td><td class="n">×4.3</td><td class="n">5.7 months</td></tr>
+      <tr><td>From 2010, record-setters only</td><td class="n">26</td><td class="n">×4.4</td><td class="n">5.6 months</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Growth sped up around 2010, when deep learning took off (AlexNet followed in 2012). Checking every possible break year from 2000 to 2018, the best split is 2008, but any year from 2008 to 2012 fits almost equally well, and two lines fit 38% better than one. Looking only at models that broke the all-time compute record gives the same rate, so the trend is not an artefact of which models are included.</p>
+</section>
+
+<section class="wrap">
+  <h2><span class="num">3</span>How does an AI model learn that line?</h2>
+  <p>AI models learn by <strong>gradient descent</strong>: they start with a guess, measure the error, and repeatedly take a small step in the direction that reduces the error fastest, like a ball rolling downhill. Here the "model" is the trend line \(y = \theta_0 + \theta_1 x\) from section 2 (\(\theta_0\) = intercept, \(\theta_1\) = slope), and the error \(L(\theta)\) is the mean squared distance between the line and the data.</p>
+  <p>In continuous time, rolling downhill is a system of differential equations, and for this problem it is exactly a <strong>2-D linear system</strong>:</p>
+  <div class="math-box">
+    \[ \frac{d\theta}{dt} = -\nabla L(\theta) = -H\,(\theta-\theta^*), \qquad H = \tfrac{2}{n}X^{\top}X \]
+  </div>
+  <p>The best fit \(\theta^*\) is the equilibrium. The eigenvalues \(\lambda_1, \lambda_2\) of \(H\) are both positive, so it is a <strong>stable node</strong>: every path ends there. But the eigenvalues also measure how steep the error landscape is in each direction, and that decides how fast learning gets there.</p>
+</section>
+<figure class="wide">
+  <img src="img/fig2_learning_paths.png" alt="Two maps of the error landscape. Left: a long narrow diagonal valley; the learning path zig-zags into it and then crawls along it, taking 3,808 steps. Right: a round bowl drawn as circles; the learning path heads straight to the goal in 7 steps.">
+  <figcaption><b>Figure 2.</b> The error landscape as a map: each point is one possible line, lighter colour means a smaller error, arrows point downhill. Orange dots are the gradient-descent steps from the same starting line to the best fit (star).</figcaption>
+</figure>
+<section class="wrap">
+  <h3>(a) Years as they are: a long, narrow valley</h3>
+  <p>With \(x\) = years since 2010, the eigenvalues are <strong>0.19 and 282</strong>, a ratio of about 1,500. Changing the slope changes the error enormously, because \(x\) goes up to 16 years; sliding along the valley floor barely changes it. Learning drops into the valley quickly and then crawls along it.</p>
+  <h3>(b) Years rescaled: a round bowl</h3>
+  <p>Rescale \(x\) to have mean 0 and standard deviation 1. Then \(H = 2I\): both eigenvalues equal <strong>2</strong>, the landscape is a round bowl, and learning heads straight for the goal.</p>
+</section>
+<figure class="wide">
+  <img src="img/fig3_learning_speed.png" alt="Line chart of distance from the best fit against gradient-descent step on log scales. The rescaled run reaches 1% after 7 steps; the raw run after 3,808 steps; a run with step size just above the limit blows up.">
+  <figcaption><b>Figure 3.</b> Distance from the best fit as learning proceeds. Rescaled years: 7 steps. Years as they are: 3,808 steps. A step size just above the mathematical limit: learning blows up.</figcaption>
+</figure>
+<section class="wrap">
+  <h3>The speed limit</h3>
+  <p>Each gradient-descent step is one step of <strong>Euler's method</strong> for the system above, with step size \(\eta\) (the learning rate). The error after each step is multiplied by \(1-\eta\lambda\) in each eigen-direction, so learning only works if \(|1-\eta\lambda| &lt; 1\) for both eigenvalues:</p>
+  <div class="math-box">\[ 0 &lt; \eta &lt; \frac{2}{\lambda_{\max}} = \frac{2}{282} \approx 0.0071 \]</div>
+  <p>Just below that limit, the slow direction shrinks by only 0.12% per step (\(1 - \eta\lambda_{\min} \approx 0.9988\)), which is why it takes 3,808 steps. Just above it, the fast direction grows each step and learning blows up. After rescaling, \(\eta = 0.25\) halves the distance every step (7 steps), and \(\eta = 0.5\) lands on the goal in a single step.</p>
+</section>
+
+<section class="wrap">
+  <h2><span class="num">4</span>What this means</h2>
+  <ul>
+    <li><strong>AI's growth is exponential and has accelerated.</strong> Training compute has grown about 4× per year since 2010, a growth rate \(r\) about 3.6 times higher than before. At that pace, the largest training runs grow 1,000-fold in under five years.</li>
+    <li><strong>How fast an AI learns depends on the shape of its error landscape.</strong> The eigenvalues of the learning system say how steep the landscape is in each direction. Very unequal eigenvalues make a narrow valley and slow, fragile learning; equal eigenvalues make a round bowl and fast learning.</li>
+    <li><strong>That is why AI engineers normalise their data.</strong> Rescaling the inputs changed nothing about the best-fit line, only the shape of the landscape, and made learning about 544× faster.</li>
+  </ul>
+
+  <h2><span class="num">5</span>Limitations</h2>
+  <ul>
+    <li><strong>Estimates, not measurements.</strong> Most compute figures are Epoch AI's estimates from published information, with stated confidence levels.</li>
+    <li><strong>Selection.</strong> The database covers notable models only, and only 546 of 1,102 have a compute estimate; companies increasingly keep training details private.</li>
+    <li><strong>A simple learning problem.</strong> A straight-line fit has one bowl-shaped error landscape. Real neural networks have billions of parameters and landscapes with many valleys and saddle points, so this shows the mechanics of learning, not its full complexity.</li>
+    <li><strong>Past trends are not forecasts.</strong> Exponential growth cannot continue for ever: energy, chips and cost will eventually bend the curve.</li>
+  </ul>
+
+  <h2><span class="num">6</span>Reproduce it</h2>
+  <p>All code and data are in the <a href="https://github.com/deeeeppockets/ai-growth-dynamics">GitHub repository</a>. The figures are regenerated by:</p>
+  <pre><code>pip install -r requirements.txt
+python src/run_all.py</code></pre>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Bonus project for Advanced Mathematics for Business and Technology, VUB, 2026. Data: Epoch AI, Notable AI Models (CC BY 4.0).
+  </div>
+</footer>
+</body>
+</html>

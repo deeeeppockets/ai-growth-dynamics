@@ -2,7 +2,7 @@
 
 **Bonus point project for Adv Math for B&T - VUB**
 
-**Website:** TBU when live
+**Website:** https://deeeeppockets.github.io/ai-growth-dynamics/
 
 ## Question
 
@@ -54,7 +54,19 @@ $$\frac{de}{ds} = -H e, \qquad e(s) = c_1 e^{-\lambda_1 s} v_1 + c_2 e^{-\lambda
 
 ## Main findings
 
-*To be added after the analyses are complete.*
+**Short answer: the compute used to train notable AI models has grown exponentially at about ×4.3 per year since 2010, a growth rate $r$ about 3.6 times higher than before 2010. Learning that trend line by gradient descent shows how AI models learn: the speed of learning is set by the eigenvalues of the gradient-flow system, and simply rescaling the data makes learning about 544× faster.**
+
+1. **AI compute grows exponentially, and faster since 2010.** On a log scale both eras are straight lines, i.e. solutions of $dC/dt = rC$ (Figure 1).
+   - Before 2010 (62 models): ×1.5 per year, doubling every 20 months.
+   - From 2010 (484 models): ×4.3 per year, doubling every 5.7 months.
+   - Counting only record-setting models since 2010 gives the same rate (×4.4 per year, 26 models, $R^2 = 0.97$).
+   - The best single break year is 2008, but any year from 2008 to 2012 fits within 0.5%; splitting at 2010 cuts the residual error by 38% compared with one line.
+2. **Learning the trend line is a stable linear system, but a lopsided one.** With years as they are, the eigenvalues of $H$ are $\lambda_1 = 0.19$ and $\lambda_2 = 282$, a ratio of about 1,500. The best fit is a stable node at the bottom of a long, narrow valley: changing the slope changes the error enormously, while sliding along the valley floor barely changes it (Figure 2a).
+3. **The eigenvalues set the speed limit.** Gradient descent is Euler's method for $\theta' = -H(\theta - \theta^*)$, so it is stable only if the learning rate $\eta < 2/\lambda_{\max} = 0.0071$. Just below the limit, learning needs 3,808 steps to get within 1% of the best fit, because the slow direction shrinks by only 0.12% per step; just above the limit it blows up (Figure 3).
+4. **Rescaling the data fixes it.** With years rescaled to mean 0 and standard deviation 1, both eigenvalues equal 2: the valley becomes a round bowl and gradient descent reaches the best fit in 7 steps (1 step with $\eta = 0.5$), about 544× faster (Figures 2b and 3). This is the mathematical reason AI engineers normalise their input data.
+
+**Why rescaling works (the mathematics).** $H = \tfrac{2}{n}X^\top X$ contains the average of $x$ and of $x^2$. With $x$ = years since 2010, these are large (up to 16 years), so the slope direction is far steeper than the intercept direction and the two are coupled. Rescaling makes the average of $x$ equal 0 and the average of $x^2$ equal 1, so $H = 2I$: the two directions decouple and are equally steep.
+
 
 ## Limitations
 
@@ -62,6 +74,14 @@ $$\frac{de}{ds} = -H e, \qquad e(s) = c_1 e^{-\lambda_1 s} v_1 + c_2 e^{-\lambda
 - **Selection.** The database covers "notable" models (state of the art, highly cited or historically important), not all AI models, and recent models are easier to document than old ones.
 - **Missing values.** Only 546 of the 1,102 models have a compute estimate; companies increasingly do not disclose training details.
 - **Simple learning problem.** Gradient descent on a straight-line fit has a single bowl-shaped loss. Real neural networks have far more parameters and non-convex losses with many saddle points, so analysis 2 shows the mechanics of learning, not the full complexity.
+
+## Figures
+
+| Figure | Shows | Made by |
+|--------|-------|---------|
+| `figures/fig1_compute_growth.pdf` | Training compute of 546 notable AI models, with the two growth eras | `src/analysis_growth.py` |
+| `figures/fig2_learning_paths.pdf` | The error landscape and the gradient-descent path, before and after rescaling | `src/analysis_gradient.py` |
+| `figures/fig3_learning_speed.pdf` | Steps needed to reach the best fit, and what happens above the learning-rate limit | `src/analysis_gradient.py` |
 
 ## Repository structure
 
@@ -74,7 +94,8 @@ src/analysis_gradient.py  analysis 2 -> fig2, fig3, results/gradient_dynamics.cs
 src/run_all.py            runs both analyses in order
 results/                  analysis outputs (CSV)
 figures/                  exported figures (PDF)
-docs/                     website source (GitHub Pages)
+docs/index.html           website (served by GitHub Pages)
+docs/img/                 PNG copies of the figures for the website
 ```
 
 ## Reproduce
